@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="回転くらべ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f5f5">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%232563eb'/><text x='90' y='118' font-family='system-ui' font-size='95' text-anchor='middle'>🔄</text></svg>">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>回転くらべ｜どっちが得？</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-tertiary: #fafafa;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --text-tertiary: #9a9a9a;
+  --border: rgba(0,0,0,0.1);
+  --border-strong: rgba(0,0,0,0.2);
+  --a-bg: #e7f3ff;
+  --a-text: #1e5fa8;
+  --a-strong: #2563eb;
+  --b-bg: #fff0e7;
+  --b-text: #b45309;
+  --b-strong: #ea580c;
+  --win-bg: #d4edda;
+  --win-text: #155724;
+  --neg: #dc2626;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1c1c1e;
+    --bg-secondary: #2c2c2e;
+    --bg-tertiary: #3a3a3c;
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #6e6e73;
+    --border: rgba(255,255,255,0.1);
+    --border-strong: rgba(255,255,255,0.2);
+    --a-bg: #1a2b48;
+    --a-text: #6b9fd9;
+    --a-strong: #3b82f6;
+    --b-bg: #3d2812;
+    --b-text: #e8a66c;
+    --b-strong: #f97316;
+    --win-bg: #1e3a24;
+    --win-text: #7bc689;
+    --neg: #f87171;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+.root { max-width: 600px; margin: 0 auto; padding: 16px; }
+.header { display: flex; align-items: center; margin-bottom: 6px; }
+.title { font-size: 20px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 10px; }
+.title-icon { width: 28px; height: 28px; background: var(--a-bg); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+.reset { font-size: 13px; color: var(--text-tertiary); background: transparent; border: none; cursor: pointer; padding: 6px 10px; margin-left: auto; border-radius: var(--radius-md); font-family: inherit; }
+.reset:active { background: var(--bg-secondary); }
+.subtitle { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; line-height: 1.5; }
+.fee-note { font-size: 11px; color: var(--text-tertiary); margin: 0 0 16px; }
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px; border: 1.5px solid transparent; transition: border-color 0.2s; }
+.card.is-winner.plan-a { border-color: var(--a-strong); }
+.card.is-winner.plan-b { border-color: var(--b-strong); }
+.card-tag { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 10px; display: inline-block; margin-bottom: 12px; letter-spacing: 0.2px; }
+.plan-a .card-tag { background: var(--a-bg); color: var(--a-text); }
+.plan-b .card-tag { background: var(--b-bg); color: var(--b-text); }
+.field { margin-bottom: 9px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 3px; }
+.unit-row { display: flex; align-items: center; gap: 5px; }
+.unit-row input { flex: 1; min-width: 0; font-size: 16px; padding: 9px 9px; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-family: inherit; outline: none; -webkit-appearance: none; appearance: none; }
+.unit-row input:focus { border-color: var(--border-strong); }
+.unit { font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+
+.metric { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--border); }
+.metric-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 12.5px; }
+.metric-row:last-child { margin-bottom: 0; }
+.metric-label { color: var(--text-secondary); }
+.metric-val { font-weight: 600; font-size: 13.5px; }
+.metric-val.neg { color: var(--neg); }
+.metric-big { font-size: 21px; font-weight: 700; }
+.plan-a .metric-big { color: var(--a-strong); }
+.plan-b .metric-big { color: var(--b-strong); }
+.profit-line { font-size: 15px; font-weight: 700; }
+.profit-line.neg { color: var(--neg); }
+
+.verdict { margin-top: 14px; background: var(--bg-primary); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 18px; text-align: center; }
+.verdict-mini { font-size: 12px; color: var(--text-tertiary); margin: 0 0 6px; letter-spacing: 0.5px; }
+.verdict-main { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+.verdict-main.win-a { color: var(--a-strong); }
+.verdict-main.win-b { color: var(--b-strong); }
+.verdict-sub { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.6; }
+.verdict-none { color: var(--text-tertiary); font-weight: 400; font-size: 14px; }
+
+.bar-wrap { margin-top: 14px; }
+.bar-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.bar-track { height: 10px; background: var(--bg-secondary); border-radius: 6px; overflow: hidden; display: flex; }
+.bar-a { background: var(--a-strong); height: 100%; transition: width 0.3s; }
+.bar-b { background: var(--b-strong); height: 100%; transition: width 0.3s; }
+
+.scenario { margin-top: 14px; background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 12px 14px; }
+.scenario-title { font-size: 11px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px; }
+.scenario-row { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.scenario-row b { color: var(--text-primary); }
+
+.note { font-size: 11px; color: var(--text-tertiary); margin-top: 16px; line-height: 1.6; text-align: center; }
+</style>
+</head>
+<body>
+<div class="root">
+  <div class="header">
+    <h1 class="title"><span class="title-icon">🔄</span>回転くらべ</h1>
+    <button class="reset" id="reset-btn">リセット</button>
+  </div>
+  <p class="subtitle">出品時の価格決め用。「安く即売れ」と「高く待つ」で、同じ資金がどっちが速く働くかを比べます。</p>
+  <p class="fee-note">※手数料は一律10%で計算。利益は自動算出。</p>
+
+  <div class="cards">
+    <div class="card plan-a" id="card-a">
+      <span class="card-tag">A：安く即売れ型</span>
+      <div class="field"><label>販売価格</label><div class="unit-row"><input type="number" id="a-sell" inputmode="numeric" placeholder="例 10000"><span class="unit">円</span></div></div>
+      <div class="field"><label>販売送料</label><div class="unit-row"><input type="number" id="a-shipout" inputmode="numeric" placeholder="例 210"><span class="unit">円</span></div></div>
+      <div class="field"><label>仕入れ値</label><div class="unit-row"><input type="number" id="a-cost" inputmode="numeric" placeholder="例 3000"><span class="unit">円</span></div></div>
+      <div class="field"><label>仕入れ送料</label><div class="unit-row"><input type="number" id="a-shipin" inputmode="numeric" placeholder="例 0"><span class="unit">円</span></div></div>
+      <div class="field"><label>売れるまで</label><div class="unit-row"><input type="number" id="a-days" inputmode="numeric" placeholder="例 5"><span class="unit">日</span></div></div>
+      <div class="metric" id="a-metric" style="display:none;">
+        <div class="metric-row"><span class="metric-label">利益</span><span class="profit-line" id="a-profit">—</span></div>
+        <div class="metric-row"><span class="metric-label">ROI</span><span class="metric-val" id="a-roi">—</span></div>
+        <div class="metric-row"><span class="metric-label">1日あたり利益</span><span class="metric-val" id="a-perday">—</span></div>
+        <div class="metric-row"><span class="metric-label">資金の日利回り</span><span class="metric-big" id="a-daily-roi">—</span></div>
+      </div>
+    </div>
+
+    <div class="card plan-b" id="card-b">
+      <span class="card-tag">B：高く待つ型</span>
+      <div class="field"><label>販売価格</label><div class="unit-row"><input type="number" id="b-sell" inputmode="numeric" placeholder="例 24000"><span class="unit">円</span></div></div>
+      <div class="field"><label>販売送料</label><div class="unit-row"><input type="number" id="b-shipout" inputmode="numeric" placeholder="例 750"><span class="unit">円</span></div></div>
+      <div class="field"><label>仕入れ値</label><div class="unit-row"><input type="number" id="b-cost" inputmode="numeric" placeholder="例 12000"><span class="unit">円</span></div></div>
+      <div class="field"><label>仕入れ送料</label><div class="unit-row"><input type="number" id="b-shipin" inputmode="numeric" placeholder="例 0"><span class="unit">円</span></div></div>
+      <div class="field"><label>売れるまで</label><div class="unit-row"><input type="number" id="b-days" inputmode="numeric" placeholder="例 30"><span class="unit">日</span></div></div>
+      <div class="metric" id="b-metric" style="display:none;">
+        <div class="metric-row"><span class="metric-label">利益</span><span class="profit-line" id="b-profit">—</span></div>
+        <div class="metric-row"><span class="metric-label">ROI</span><span class="metric-val" id="b-roi">—</span></div>
+        <div class="metric-row"><span class="metric-label">1日あたり利益</span><span class="metric-val" id="b-perday">—</span></div>
+        <div class="metric-row"><span class="metric-label">資金の日利回り</span><span class="metric-big" id="b-daily-roi">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <p class="verdict-mini">判定</p>
+    <p class="verdict-main verdict-none" id="verdict-main">A・B両方を入力してください</p>
+    <p class="verdict-sub" id="verdict-sub" style="display:none;"></p>
+    <div class="bar-wrap" id="bar-wrap" style="display:none;">
+      <div class="bar-label"><span>A</span><span>資金効率の比率</span><span>B</span></div>
+      <div class="bar-track"><div class="bar-a" id="bar-a"></div><div class="bar-b" id="bar-b"></div></div>
+    </div>
+  </div>
+
+  <div class="scenario" id="scenario" style="display:none;">
+    <p class="scenario-title">同じ資金・同じ期間で回したら</p>
+    <p class="scenario-row" id="scenario-row"></p>
+  </div>
+
+  <p class="note">※「資金の日利回り」＝ROI ÷ 売れるまでの日数。仕入れに使ったお金が1日にどれだけ働いたかの指標。回転の遅さは利益額では見えないが、この指標では見える。利益＝販売価格×0.9−販売送料−仕入れ値−仕入れ送料。</p>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const FEE = 0.10;
+  const ids = ['a-sell','a-shipout','a-cost','a-shipin','a-days','b-sell','b-shipout','b-cost','b-shipin','b-days'];
+  const yen = n => (n<0?'−¥':'¥') + Math.abs(Math.round(n)).toLocaleString();
+
+  function calcPlan(prefix){
+    const sell = parseFloat($(prefix+'-sell').value);
+    const shipout = parseFloat($(prefix+'-shipout').value) || 0;
+    const cost = parseFloat($(prefix+'-cost').value);
+    const shipin = parseFloat($(prefix+'-shipin').value) || 0;
+    const days = parseFloat($(prefix+'-days').value);
+    if(!(sell>0) || !(cost>0) || !(days>0)) return null;
+    const realCost = cost + shipin;
+    const profit = sell * (1 - FEE) - shipout - realCost;
+    const roi = profit / realCost;
+    const perDay = profit / days;
+    const dailyRoi = roi / days;
+    return { sell, shipout, cost, shipin, days, realCost, profit, roi, perDay, dailyRoi };
+  }
+
+  function renderPlan(prefix, p){
+    const metric = $(prefix+'-metric');
+    if(!p){ metric.style.display='none'; return; }
+    metric.style.display='block';
+    const pf = $(prefix+'-profit');
+    pf.textContent = yen(p.profit);
+    pf.classList.toggle('neg', p.profit < 0);
+    const roiEl = $(prefix+'-roi');
+    roiEl.textContent = (p.roi*100).toFixed(0) + '%';
+    roiEl.classList.toggle('neg', p.roi < 0);
+    $(prefix+'-perday').textContent = yen(p.perDay) + '/日';
+    $(prefix+'-daily-roi').textContent = (p.dailyRoi*100).toFixed(2) + '%/日';
+  }
+
+  function compute(){
+    const a = calcPlan('a');
+    const b = calcPlan('b');
+    renderPlan('a', a);
+    renderPlan('b', b);
+
+    const cardA = $('card-a'), cardB = $('card-b');
+    cardA.classList.remove('is-winner');
+    cardB.classList.remove('is-winner');
+
+    const vMain = $('verdict-main'), vSub = $('verdict-sub'), barWrap = $('bar-wrap'), scen = $('scenario');
+
+    if(!a || !b){
+      vMain.className = 'verdict-main verdict-none';
+      vMain.textContent = 'A・B両方を入力してください';
+      vSub.style.display='none'; barWrap.style.display='none'; scen.style.display='none';
+      return;
+    }
+
+    const aWin = a.dailyRoi >= b.dailyRoi;
+    const ratio = (aWin ? a.dailyRoi / b.dailyRoi : b.dailyRoi / a.dailyRoi);
+
+    if(aWin){ cardA.classList.add('is-winner'); vMain.className='verdict-main win-a'; vMain.textContent='A（安く即売れ）の勝ち'; }
+    else { cardB.classList.add('is-winner'); vMain.className='verdict-main win-b'; vMain.textContent='B（高く待つ）の勝ち'; }
+
+    vSub.style.display='block';
+    if(isFinite(ratio)){
+      vSub.innerHTML = '資金効率は <b>' + ratio.toFixed(1) + '倍</b> 差。同じ資金を回すなら' + (aWin?'A':'B') + 'の方が増えるスピードが速い。';
+    } else {
+      vSub.innerHTML = '';
+    }
+
+    barWrap.style.display='block';
+    const posA = Math.max(a.dailyRoi, 0), posB = Math.max(b.dailyRoi, 0);
+    const total = posA + posB;
+    if(total > 0){
+      $('bar-a').style.width = (posA/total*100) + '%';
+      $('bar-b').style.width = (posB/total*100) + '%';
+    } else {
+      $('bar-a').style.width = '50%'; $('bar-b').style.width = '50%';
+    }
+
+    const capital = Math.max(a.realCost, b.realCost);
+    const period = Math.max(a.days, b.days);
+    const aTotal = a.profit * (capital/a.realCost) * (period/a.days);
+    const bTotal = b.profit * (capital/b.realCost) * (period/b.days);
+    scen.style.display='block';
+    $('scenario-row').innerHTML =
+      '元手 <b>'+yen(capital)+'</b> を <b>'+period+'日間</b> 回し続けた場合の利益：<br>'
+      + 'A型 → <b>'+yen(aTotal)+'</b>　／　B型 → <b>'+yen(bTotal)+'</b>';
+  }
+
+  ids.forEach(id => $(id).addEventListener('input', compute));
+  $('reset-btn').addEventListener('click', ()=>{ ids.forEach(id=>$(id).value=''); compute(); });
+  compute();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
