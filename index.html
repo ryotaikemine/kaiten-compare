@@ -74,7 +74,10 @@ body {
 .subtitle { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; line-height: 1.5; }
 .fee-note { font-size: 11px; color: var(--text-tertiary); margin: 0 0 16px; }
 
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 560px) {
+  .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
 .card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px; border: 1.5px solid transparent; transition: border-color 0.2s; }
 .card.is-winner.plan-a { border-color: var(--a-strong); }
 .card.is-winner.plan-b { border-color: var(--b-strong); }
